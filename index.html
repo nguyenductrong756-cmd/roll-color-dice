@@ -1,344 +1,1022 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Remote Control — Online Dice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Dice — Roll Dice Online Free | Color Dice & 6-Sided Dice Roller</title>
 <style>
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    font-family: "Arial Black", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+  }
+
+  body, button, select, input, p, span, div {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Chunky arcade/cartoon title styling matching online-dice.app */
+  .arcade-title {
+    font-family: "Arial Black", "Impact", "Segoe UI Black", sans-serif;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #ffffff;
+    -webkit-text-stroke: 1.6px #1864ab;
+    text-shadow:
+      0 2px 0 #1864ab,
+      0 3px 6px rgba(10, 50, 95, 0.35);
   }
 
   body {
     min-height: 100vh;
-    background: linear-gradient(180deg, #0e1a29 0%, #15263b 100%);
-    color: #ffffff;
+    background: linear-gradient(180deg, #4ba8f8 0%, #3d9df2 45%, #5eb4fa 100%);
+    position: relative;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 18px 14px 40px;
+    padding: 20px 15px 50px;
+    color: #ffffff;
   }
 
-  .container {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23104e8b' stroke-width='2'%3E%3Crect x='20' y='20' width='32' height='32' rx='6' transform='rotate(-15 36 36)'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23104e8b'/%3E%3Ccircle cx='42' cy='42' r='2' fill='%23104e8b'/%3E%3Cpolygon points='110,25 130,38 122,60 98,60 90,38'/%3E%3Ccircle cx='45' cy='115' r='16'/%3E%3Cpath d='M105,100 L135,100 L120,120 L135,140 L105,140 L120,120 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    z-index: 0;
+  }
+
+  body.theme-green { background: linear-gradient(180deg, #52c47c 0%, #3ca863 50%, #74d697 100%); }
+  body.theme-red { background: linear-gradient(180deg, #e86b6b 0%, #d44c4c 50%, #f28d8d 100%); }
+  body.theme-pink { background: linear-gradient(180deg, #f285c1 0%, #df65a8 50%, #f8a7d4 100%); }
+  body.theme-bw { background: linear-gradient(180deg, #5a626a 0%, #3f464d 50%, #7a838c 100%); }
+  body.theme-heaven { background: linear-gradient(180deg, #8fd3f4 0%, #a1c4fd 50%, #fbc2eb 100%); }
+  body.theme-hell { background: linear-gradient(180deg, #b92b27 0%, #6b0f1a 50%, #d9534f 100%); }
+
+  /* Fullscreen Roll Splash Screen */
+  .roll-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, #4ba8f8 0%, #3d9df2 45%, #5eb4fa 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .roll-splash::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23104e8b' stroke-width='2'%3E%3Crect x='20' y='20' width='32' height='32' rx='6' transform='rotate(-15 36 36)'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%23104e8b'/%3E%3Ccircle cx='42' cy='42' r='2' fill='%23104e8b'/%3E%3Cpolygon points='110,25 130,38 122,60 98,60 90,38'/%3E%3Ccircle cx='45' cy='115' r='16'/%3E%3Cpath d='M105,100 L135,100 L120,120 L135,140 L105,140 L120,120 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  .roll-splash.active {
+    display: flex;
+  }
+
+  .splash-text {
+    position: relative;
+    z-index: 1;
+    font-size: 28px;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .splash-dice-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    max-width: 90vw;
+  }
+
+  .splash-die {
+    width: 78px;
+    height: 78px;
+    border-radius: 17px;
+    background: #dcdcdc;
+    border: 6px solid #ffffff;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulseDie 0.42s infinite alternate ease-in-out;
+  }
+
+  .splash-die::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  @keyframes pulseDie {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.05); }
+  }
+
+  .main-wrapper {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 440px;
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 265px 1fr 265px;
+    gap: 24px;
+    align-items: start;
+    margin-top: 8px;
+  }
+
+  /* Side Panels: Trusted Sponsors - Matching rich saturated blue */
+  .side-panel {
+    background: linear-gradient(180deg, #2b92eb 0%, #3aa0f2 50%, #2a91ea 100%);
+    border: 2.5px solid #9bd4ff;
+    border-radius: 18px;
+    padding: 14px 12px;
+    box-shadow: 0 10px 26px rgba(13, 71, 122, 0.26);
+  }
+
+  .panel-header {
+    text-align: center;
+    font-family: "Arial Black", "Impact", sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .sponsor-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
 
-  .header-card {
-    background: #1b2f48;
-    border: 1.5px solid #355985;
-    border-radius: 16px;
-    padding: 16px;
-    text-align: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  .sponsor-card {
+    background: rgba(113, 194, 246, 0.48);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  .header-title {
-    font-size: 18px;
+  .avatar-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-weight: 900;
-    letter-spacing: 0.5px;
-    color: #6cc2ff;
+    font-size: 15px;
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+
+  .live-badge {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff2b2b;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid #fff;
+    line-height: 1.2;
+  }
+
+  .sponsor-info { overflow: hidden; }
+
+  .sponsor-name {
+    font-family: "Arial Black", "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+
+  .verified-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    background: #fff;
+    color: #2b90d9;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .sponsor-handle {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Center Column */
+  .center-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .center-card {
+    width: 100%;
+    background: linear-gradient(180deg, #2b92eb 0%, #3aa0f2 50%, #2a91ea 100%);
+    border: 2.5px solid #9bd4ff;
+    border-radius: 20px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 12px 30px rgba(13, 71, 122, 0.28);
+    text-align: center;
+  }
+
+  .main-title {
+    font-size: 22.5px;
+    margin-bottom: 14px;
+  }
+
+  .controls-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .select-box {
+    appearance: none;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231e78c8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    border: 2px solid #9bd4ff;
+    border-radius: 8px;
+    padding: 8px 24px 8px 10px;
+    font-family: "Arial Black", "Impact", sans-serif;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #1e88e5;
     text-transform: uppercase;
-    margin-bottom: 4px;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14);
+    outline: none;
+    text-align: left;
   }
 
-  .header-sub {
-    font-size: 12px;
-    color: #b8d4f0;
+  .dice-stage {
+    min-height: 98px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 11px;
+    margin: 10px 0 16px;
   }
 
-  .sync-bar {
+  .die {
+    width: 82px;
+    height: 82px;
+    border-radius: 17px;
+    border: 6.5px solid #ffffff;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .die-dot {
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  .color-red    { background-color: #ef2323; }
+  .color-orange { background-color: #ff8c1a; }
+  .color-yellow { background-color: #ffd800; }
+  .color-green  { background-color: #097a16; }
+  .color-blue   { background-color: #0812e0; }
+  .color-purple { background-color: #7b099c; }
+
+  .dice-stage.many .die {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    border-width: 4.5px;
+  }
+  .dice-stage.many .die-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .roll-id-row {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    margin-bottom: 12px;
+    letter-spacing: 0.4px;
+  }
+
+  .roll-id-row span {
+    font-weight: 900;
+    font-size: 15px;
+    color: #ffffff;
+  }
+
+  .notice-box {
+    background: #ffffff;
+    color: #333333;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+
+  .notice-icon {
+    color: #e74c3c;
+    margin-right: 3px;
+  }
+
+  .verify-btn {
+    width: 100%;
+    background: #ffffff;
+    color: #1f2d3d;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .verify-btn:hover { background: #f4f9fd; }
+
+  .go-again-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #ffe81a 0%, #f7d600 100%);
+    color: #ffffff;
+    border: 2px solid #fff580;
+    border-radius: 9px;
+    padding: 12px 16px;
+    font-family: "Arial Black", "Impact", sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.8px #b58900;
+    text-shadow: 0 2px 2px rgba(153, 115, 0, 0.65);
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    margin-bottom: 12px;
+  }
+
+  .go-again-btn:active { transform: translateY(2px); }
+
+  .counter-bar {
+    background: rgba(113, 186, 250, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    padding: 6px 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #132336;
-    border: 1px solid #2b4a70;
-    border-radius: 10px;
-    padding: 8px 12px;
-    margin-top: 12px;
-    font-size: 12px;
+    margin-bottom: 12px;
   }
 
-  .status-badge {
+  .counter-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 68px;
+    padding: 5px 10px;
+    background: rgba(145, 203, 252, 0.78);
+    border-radius: 7px;
+  }
+  .counter-side.left { align-items: center; }
+  .counter-side.right { align-items: center; }
+
+  .cnt-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 4px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .cnt-btn:hover { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+  .counter-value {
+    font-family: "Arial Black", sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(113, 186, 250, 0.65);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .online-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    background: rgba(43, 146, 235, 0.8);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 11px;
     font-weight: 700;
-    color: #2ecc71;
   }
 
-  .status-dot {
+  .green-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #2ecc71;
-    box-shadow: 0 0 8px #2ecc71;
+    box-shadow: 0 0 6px #2ecc71;
   }
 
-  .channel-input-wrap {
+  .install-footer {
+    margin-top: 14px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .install-title {
+    font-family: "Arial Black", sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+
+  .install-sub {
+    font-size: 11px;
+    font-style: italic;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  /* Inline Section Below Card */
+  .below-section {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .antiban-row {
     display: flex;
     align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 46px;
+    height: 24px;
+    background: #1a1a1a;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1.5px solid rgba(255,255,255,0.4);
+  }
+
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.2s;
+  }
+
+  .toggle-switch.on { background: #2ecc71; }
+  .toggle-switch.on::after { transform: translateX(21px); }
+
+  /* YOUR LAST 20 ROLLS card */
+  .history-inline-card {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(180deg, #2b92eb 0%, #3aa0f2 50%, #2a91ea 100%);
+    border: 2.5px solid #9bd4ff;
+    border-radius: 18px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 10px 26px rgba(13, 71, 122, 0.26);
+    margin-bottom: 18px;
+  }
+
+  .inline-close-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    color: #2484d8;
+    border: none;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-title {
+    text-align: center;
+    font-size: 17.5px;
+    margin-bottom: 14px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    letter-spacing: 0.4px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+  }
+
+  .stats-box {
+    background: rgba(113, 186, 250, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .stat-chip {
+    background: #ffffff;
+    color: #1f2d3d;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  .mini-die {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mini-die::after {
+    content: "";
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .roll-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .roll-row-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .roll-row-item:last-child { border-bottom: none; }
+
+  .roll-index {
+    font-size: 13px;
+    font-weight: 900;
+    min-width: 22px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+  }
+
+  .hist-dice-group {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
-  .channel-input {
-    width: 90px;
-    background: #1d3552;
-    border: 1px solid #4573a8;
+  .hist-die {
+    width: 28px;
+    height: 28px;
     border-radius: 6px;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 8px;
+    border: 2.2px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .hist-die::after {
+    content: "";
+    width: 4.5px;
+    height: 4.5px;
+    background: #ffffff;
+    border-radius: 50%;
+  }
+
+  /* Info Cards below History */
+  .info-cards-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .info-panel-card {
+    width: 100%;
+    background: linear-gradient(180deg, #2b92eb 0%, #3aa0f2 50%, #2a91ea 100%);
+    border: 2.5px solid #9bd4ff;
+    border-radius: 18px;
+    padding: 22px 22px 24px;
+    box-shadow: 0 10px 26px rgba(13, 71, 122, 0.26);
     text-align: center;
   }
 
-  .panel-card {
-    background: #1b2f48;
-    border: 1.5px solid #355985;
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  .info-panel-card h2 {
+    font-size: 18.5px;
+    line-height: 1.25;
+    margin-bottom: 14px;
   }
 
-  .panel-title {
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: #9ecbf5;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .color-row {
-    background: #142438;
-    border: 1px solid #284466;
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-
-  .color-row:last-child {
-    margin-bottom: 0;
-  }
-
-  .color-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  .color-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 800;
-  }
-
-  .swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 2px solid #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  }
-
-  .sw-red    { background: #ef2323; }
-  .sw-orange { background: #ff8c1a; }
-  .sw-yellow { background: #ffd800; }
-  .sw-green  { background: #097a16; }
-  .sw-blue   { background: #0812e0; }
-  .sw-purple { background: #7b099c; }
-
-  .pct-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .pct-num {
-    width: 64px;
-    background: #1f3957;
-    border: 1.5px solid #4a7bb5;
-    border-radius: 8px;
+  .info-panel-card p {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.48;
     color: #ffffff;
-    font-size: 14px;
+    text-shadow: 0 1px 2px rgba(10, 56, 102, 0.3);
+  }
+
+  .info-panel-card p + p {
+    margin-top: 14px;
+  }
+
+  .color-word {
     font-weight: 800;
-    padding: 5px 8px;
-    text-align: right;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
   }
+  .cw-red    { color: #ff2424; }
+  .cw-orange { color: #ff9412; }
+  .cw-yellow { color: #ffe619; }
+  .cw-green  { color: #12b82c; }
+  .cw-blue   { color: #1624ff; }
+  .cw-purple { color: #9c1ec7; }
 
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .prob-slider {
-    flex: 1;
-    height: 6px;
-    accent-color: #4ba8f8;
-    cursor: pointer;
-  }
-
-  .quick-btn {
-    background: #254366;
-    border: 1px solid #3f6ca1;
-    color: #ffffff;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 8px;
-    cursor: pointer;
-  }
-
-  .quick-btn:active {
-    background: #366294;
-  }
-
-  .total-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #2e4d73;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .total-val {
-    color: #7ed6df;
-    font-size: 15px;
-  }
-
-  .actions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 12px;
-    padding: 13px 12px;
-    font-size: 13px;
-    font-weight: 900;
-    text-transform: uppercase;
-    cursor: pointer;
-    text-align: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  }
-
-  .btn:active {
-    transform: translateY(1px);
-  }
-
-  .btn-reset {
-    background: #2c4d75;
-    color: #ffffff;
-    border: 1.5px solid #4c7cb5;
-  }
-
-  .btn-send {
-    background: linear-gradient(180deg, #32a852 0%, #248a3f 100%);
-    color: #ffffff;
-    border: 1.5px solid #6be38b;
-  }
-
-  .btn-roll {
-    grid-column: span 2;
-    background: linear-gradient(180deg, #ffe81a 0%, #f5cf00 100%);
-    color: #1f2d3d;
-    border: 2px solid #fff580;
-    font-size: 15px;
-    padding: 14px;
-  }
-
-  .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #2ecc71;
-    color: #0b2414;
-    font-size: 12px;
-    font-weight: 900;
-    padding: 8px 16px;
-    border-radius: 20px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-  }
-
-  .toast.show {
-    opacity: 1;
+  @media (max-width: 920px) {
+    .main-wrapper {
+      grid-template-columns: 1fr;
+      max-width: 440px;
+    }
+    .side-panel { display: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="header-card">
-    <div class="header-title">🎯 Remote Điều Khiển Tỉ Lệ</div>
-    <div class="header-sub">Điều chỉnh phần trăm màu xúc xắc từ xa</div>
-    <div class="sync-bar">
-      <div class="status-badge">
-        <span class="status-dot"></span>
-        <span id="syncStatusText">Sẵn sàng đồng bộ</span>
+  <!-- Fullscreen Roll Splash Screen -->
+  <div class="roll-splash" id="rollSplash">
+    <div class="splash-text arcade-title" id="splashText">LET'S ROLL!</div>
+    <div class="splash-dice-row" id="splashDiceRow"></div>
+  </div>
+
+  <div class="main-wrapper">
+    <!-- Left Sponsors Panel -->
+    <aside class="side-panel">
+      <div class="panel-header">TRUSTED SPONSORS</div>
+      <div class="sponsor-list">
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#c0392b,#8e44ad);">LK</div>
+            <span class="live-badge">Live</span>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">LIAMKING_4000 <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@liamking_4000</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#d35400,#f39c12);">RW</div>
+            <span class="live-badge">Live</span>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">RIKKYWRLD <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@rikkywrld</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#27ae60,#16a085);">FW</div>
+            <span class="live-badge">Live</span>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">FAMILYWRLD <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@familywrld</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#8e44ad,#2980b9);">PW</div>
+            <span class="live-badge">Live</span>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">PORUKEWRLD <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@porukewrlds</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: #111111;">Mino</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">MINO <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@minonehi</div>
+          </div>
+        </div>
       </div>
-      <div class="channel-input-wrap">
-        <span style="color:#8fb4db;">Mã phòng:</span>
-        <input type="text" id="roomCodeInput" class="channel-input" value="DICE88">
+    </aside>
+
+    <!-- Center Main Card -->
+    <main class="center-column">
+      <div class="center-card">
+        <h1 class="main-title arcade-title">ROLL COLOR DICE</h1>
+
+        <div class="controls-row">
+          <select id="diceCountSelect" class="select-box" aria-label="Number of dice"></select>
+          <select id="diceTypeSelect" class="select-box" aria-label="Dice type">
+            <option value="color" selected>COLOR DICE</option>
+            <option value="6-sided">6-SIDED</option>
+            <option value="4-sided">4-SIDED</option>
+            <option value="8-sided">8-SIDED</option>
+            <option value="10-sided">10-SIDED</option>
+            <option value="12-sided">12-SIDED</option>
+            <option value="20-sided">20-SIDED</option>
+          </select>
+          <select id="themeSelect" class="select-box" aria-label="Select theme">
+            <option value="blue" selected>SELECT THEME</option>
+            <option value="blue">BLUE</option>
+            <option value="green">GREEN</option>
+            <option value="red">RED</option>
+            <option value="pink">PINK</option>
+            <option value="bw">B&amp;W</option>
+            <option value="heaven">HEAVEN</option>
+            <option value="hell">HELL</option>
+          </select>
+        </div>
+
+        <div class="dice-stage" id="diceStage"></div>
+
+        <div class="roll-id-row">ID: <span id="rollIdDisplay">fHMsvvBYUy</span></div>
+
+        <div class="notice-box">
+          <span class="notice-icon">🚨</span> To apply for trusted sponsors you must install app and apply from there.
+        </div>
+
+        <button type="button" class="verify-btn" id="scrollToHistoryBtn">
+          <span>⏱</span> Verify History
+        </button>
+
+        <button type="button" class="go-again-btn" id="goAgainBtn">GO AGAIN !</button>
+
+        <div class="counter-bar">
+          <div class="counter-side left">
+            <button type="button" class="cnt-btn" data-delta="-1">-1</button>
+            <button type="button" class="cnt-btn" data-delta="-10">-10</button>
+          </div>
+          <div class="counter-value" id="counterDisplay">0</div>
+          <div class="counter-side right">
+            <button type="button" class="cnt-btn" data-delta="1">+1</button>
+            <button type="button" class="cnt-btn" data-delta="10">+10</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="streak-pill">Roll Streak: <span id="streakDisplay">1</span> 🎲</div>
+        </div>
+        <div>
+          <div class="online-pill"><span class="green-dot"></span> Users online: <span id="onlineUsers">594</span></div>
+        </div>
+      </div>
+
+      <div class="install-footer">
+        <div class="install-title">INSTALL APP</div>
+        <div class="install-sub">Fewer ads, instant access.</div>
+      </div>
+    </main>
+
+    <!-- Right Sponsors Panel -->
+    <aside class="side-panel">
+      <div class="panel-header">TRUSTED SPONSORS</div>
+      <div class="sponsor-list">
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#2980b9,#6dd5fa);">ND</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">NANDOX <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@nandox.ff1</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#34495e,#7f8c8d);">SL</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">SHAOLIN <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@shaolin.dices</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#e67e22,#e74c3c);">BW</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">BRAINWANZEX <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@brainwanzex</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: #1a1a1a; color: #ff2b2b;">XN</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">XNSZN <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@twitch.xnszn</div>
+          </div>
+        </div>
+
+        <div class="sponsor-card">
+          <div class="avatar-wrap">
+            <div class="avatar" style="background: linear-gradient(135deg,#2c3e50,#4ca1af);">VY</div>
+          </div>
+          <div class="sponsor-info">
+            <div class="sponsor-name">VINYYWS <span class="verified-icon">✓</span></div>
+            <div class="sponsor-handle">@vinyyws</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Inline History & Info Section Below Main Area -->
+  <section class="below-section" id="historySection">
+    <div class="antiban-row">
+      <span>Anti-Ban Mode</span>
+      <div class="toggle-switch" id="antiBanToggle" role="switch" aria-checked="false"></div>
+    </div>
+
+    <div class="history-inline-card" id="historyInlineCard">
+      <button type="button" class="inline-close-badge" id="toggleHistoryCardBtn">✕</button>
+      <div class="modal-title arcade-title">YOUR LAST 20 ROLLS</div>
+
+      <div class="section-label">STATS:</div>
+      <div class="stats-box" id="statsContainer"></div>
+
+      <div class="section-label">LONGEST STREAK:</div>
+      <div class="stats-box" id="longestStreakContainer"></div>
+
+      <div class="section-label">THIS ROLL:</div>
+      <div class="roll-history-list" id="thisRollContainer" style="margin-bottom: 12px;"></div>
+
+      <div class="section-label">PREVIOUS ROLLS:</div>
+      <div class="roll-history-list" id="previousRollsContainer"></div>
+    </div>
+
+    <div class="info-cards-stack">
+      <div class="info-panel-card">
+        <h2 class="arcade-title">HOW DO THESE VIRTUAL DICE WORK?</h2>
+        <p>This website uses virtual dice created with an algorithm that assigns equal probabilities to every possible outcome. By clicking on the 'Go Again' button you can re-roll all the dice on this page.</p>
+        <p>This page allows you to choose any number of dice between 1 and 100, each having 6 sides and 6 possible colors:<br>
+          <span class="color-word cw-red">Red</span>,
+          <span class="color-word cw-orange">Orange</span>,
+          <span class="color-word cw-yellow">Yellow</span>,
+          <span class="color-word cw-green">Green</span>,
+          <span class="color-word cw-blue">Blue</span> and
+          <span class="color-word cw-purple">Purple</span>.
+        </p>
+      </div>
+
+      <div class="info-panel-card">
+        <h2 class="arcade-title">ABOUT US</h2>
+        <p>Online-Dice.com is an online dice simulator that anyone can use to roll virtual dice when no real dice are available. With this free simulator you can roll dice for online games, board games, or any other game of chance.</p>
       </div>
     </div>
-  </div>
-
-  <div class="panel-card">
-    <div class="panel-title">
-      <span>Tỉ Lệ Xuất Hiện Từng Màu (%)</span>
-      <span style="font-size:11px;color:#7ed6df;">Tự động lưu</span>
-    </div>
-    <div id="colorControls"></div>
-    <div class="total-bar">
-      <span>Tổng tỉ lệ hiện tại:</span>
-      <span class="total-val" id="totalPercentText">100.0%</span>
-    </div>
-  </div>
-
-  <div class="actions-grid">
-    <button type="button" class="btn btn-reset" id="resetEqualBtn">Mặc Định Đều</button>
-    <button type="button" class="btn btn-send" id="applyNowBtn">Áp Dụng Ngay</button>
-    <button type="button" class="btn btn-roll" id="remoteRollBtn">🎲 TUNG XÚC XẮC TỪ XA</button>
-  </div>
-</div>
-
-<div class="toast" id="toastMsg">Đã đồng bộ tỉ lệ!</div>
+  </section>
 
 <script>
-  const DEFAULT_COLORS = [
-    { id: "red",    name: "Red (Đỏ)",        weight: 16.67 },
-    { id: "orange", name: "Orange (Cam)",    weight: 16.67 },
-    { id: "yellow", name: "Yellow (Vàng)",   weight: 16.67 },
-    { id: "green",  name: "Green (Xanh lá)", weight: 16.67 },
-    { id: "blue",   name: "Blue (Xanh dương)", weight: 16.66 },
-    { id: "purple", name: "Purple (Tím)",    weight: 16.66 }
+  const COLORS = [
+    { id: "red",    name: "Red",    hex: "#ef2323", weight: 16.67 },
+    { id: "orange", name: "Orange", hex: "#ff8c1a", weight: 16.67 },
+    { id: "yellow", name: "Yellow", hex: "#ffd800", weight: 16.67 },
+    { id: "green",  name: "Green",  hex: "#097a16", weight: 16.67 },
+    { id: "blue",   name: "Blue",   hex: "#0812e0", weight: 16.66 },
+    { id: "purple", name: "Purple", hex: "#7b099c", weight: 16.66 }
   ];
 
   const STORAGE_KEY = "online_dice_custom_weights_v1";
   const ACTION_KEY = "online_dice_remote_action_v1";
+  const ROOM_CODE = "DICE88";
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyC6gzIba_IviEArXm9p0nlIG3c6GuyhDqI",
@@ -351,160 +1029,334 @@
     measurementId: "G-6JVC2W4CNS"
   };
 
-  let fbDb = null;
-  let fbRef = null;
-  let fbUpdate = null;
+  function applyWeightsFromList(list) {
+    if (!Array.isArray(list)) return;
+    list.forEach(item => {
+      const target = COLORS.find(c => c.id === item.id);
+      if (target) {
+        target.weight = Math.max(0, Number(item.weight) || 0);
+      }
+    });
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) applyWeightsFromList(saved);
+  } catch (e) {}
+
+  if ("BroadcastChannel" in window) {
+    const syncChannel = new BroadcastChannel("online_dice_sync_" + ROOM_CODE);
+    syncChannel.onmessage = (event) => {
+      const data = event.data;
+      if (!data) return;
+      if (data.type === "UPDATE_WEIGHTS") {
+        applyWeightsFromList(data.weights);
+      } else if (data.type === "TRIGGER_ROLL") {
+        triggerAnimatedRoll();
+      }
+    };
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      try {
+        applyWeightsFromList(JSON.parse(e.newValue));
+      } catch (err) {}
+    } else if (e.key === ACTION_KEY && e.newValue) {
+      try {
+        const act = JSON.parse(e.newValue);
+        if (act && act.type === "TRIGGER_ROLL") {
+          triggerAnimatedRoll();
+        }
+      } catch (err) {}
+    }
+  });
 
   if (FIREBASE_CONFIG.databaseURL) {
     import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(({ initializeApp }) => {
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js").then(({ getDatabase, ref, update }) => {
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js").then(({ getDatabase, ref, onValue }) => {
         const fbApp = initializeApp(FIREBASE_CONFIG);
-        fbDb = getDatabase(fbApp);
-        fbRef = ref;
-        fbUpdate = update;
-        broadcastWeights(false);
-      });
-    });
-  }
-
-  let colors = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_COLORS));
-  let channel = null;
-
-  const colorControls = document.getElementById("colorControls");
-  const totalPercentText = document.getElementById("totalPercentText");
-  const roomCodeInput = document.getElementById("roomCodeInput");
-  const syncStatusText = document.getElementById("syncStatusText");
-  const toastMsg = document.getElementById("toastMsg");
-
-  function initChannel() {
-    if (channel) channel.close();
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    if ("BroadcastChannel" in window) {
-      channel = new BroadcastChannel("online_dice_sync_" + room);
-    }
-  }
-
-  function showToast(text) {
-    toastMsg.textContent = text;
-    toastMsg.classList.add("show");
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => {
-      toastMsg.classList.remove("show");
-    }, 1500);
-  }
-
-  function broadcastWeights(notify = false) {
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    const payload = colors.map(c => ({ id: c.id, weight: Number(c.weight) || 0 }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(colors));
-    if (channel) {
-      channel.postMessage({ type: "UPDATE_WEIGHTS", weights: payload, ts: Date.now() });
-    }
-    if (fbDb && fbRef && fbUpdate) {
-      fbUpdate(fbRef(fbDb, "rooms/" + room), { weights: payload, updatedAt: Date.now() });
-    }
-    syncStatusText.textContent = "Đã đồng bộ (" + new Date().toLocaleTimeString("vi-VN", { hour12: false }) + ")";
-    if (notify) showToast("Đã gửi tỉ lệ mới!");
-  }
-
-  function updateTotal() {
-    const total = colors.reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
-    totalPercentText.textContent = total.toFixed(1) + "%";
-  }
-
-  function renderControls() {
-    colorControls.innerHTML = "";
-    colors.forEach((c, idx) => {
-      const row = document.createElement("div");
-      row.className = "color-row";
-
-      row.innerHTML = `
-        <div class="color-top">
-          <div class="color-label">
-            <span class="swatch sw-${c.id}"></span>
-            <span>${c.name}</span>
-          </div>
-          <div class="pct-input-wrap">
-            <input type="number" class="pct-num" min="0" max="100" step="0.1" value="${c.weight}">
-            <span style="font-weight:800;color:#9ecbf5;">%</span>
-          </div>
-        </div>
-        <div class="slider-row">
-          <button type="button" class="quick-btn" data-val="0">0%</button>
-          <input type="range" class="prob-slider" min="0" max="100" step="1" value="${Math.round(c.weight)}">
-          <button type="button" class="quick-btn" data-val="50">50%</button>
-          <button type="button" class="quick-btn" data-val="100">100%</button>
-        </div>
-      `;
-
-      const numInput = row.querySelector(".pct-num");
-      const sliderInput = row.querySelector(".prob-slider");
-
-      sliderInput.addEventListener("input", () => {
-        const val = parseFloat(sliderInput.value) || 0;
-        colors[idx].weight = val;
-        numInput.value = val;
-        updateTotal();
-        broadcastWeights(false);
-      });
-
-      numInput.addEventListener("input", () => {
-        const val = Math.max(0, parseFloat(numInput.value) || 0);
-        colors[idx].weight = val;
-        sliderInput.value = Math.min(100, val);
-        updateTotal();
-        broadcastWeights(false);
-      });
-
-      row.querySelectorAll(".quick-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const v = parseFloat(btn.getAttribute("data-val"));
-          colors[idx].weight = v;
-          numInput.value = v;
-          sliderInput.value = v;
-          updateTotal();
-          broadcastWeights(true);
+        const fbDb = getDatabase(fbApp);
+        let lastRemoteTs = 0;
+        const urlRoom = (new URLSearchParams(window.location.search).get("room") || ROOM_CODE).toUpperCase();
+        onValue(ref(fbDb, "rooms/" + urlRoom), (snap) => {
+          const val = snap.val();
+          if (!val) return;
+          if (val.weights) applyWeightsFromList(val.weights);
+          if (val.remoteRoll && val.remoteRoll !== lastRemoteTs) {
+            if (lastRemoteTs !== 0) triggerAnimatedRoll();
+            lastRemoteTs = val.remoteRoll;
+          }
         });
       });
-
-      colorControls.appendChild(row);
     });
-    updateTotal();
   }
 
-  document.getElementById("resetEqualBtn").addEventListener("click", () => {
-    colors = JSON.parse(JSON.stringify(DEFAULT_COLORS));
-    renderControls();
-    broadcastWeights(true);
-  });
+  // Phrases cycling during roll animation
+  const ROLL_PHRASES = [
+    "LET'S ROLL!",
+    "LET'S GO!",
+    "FINGERS CROSSED..",
+    "FEELING LUCKY?",
+    "ROLLING..",
+    "GOOD LUCK!"
+  ];
 
-  document.getElementById("applyNowBtn").addEventListener("click", () => {
-    broadcastWeights(true);
-  });
+  let diceCount = 4;
+  let counterVal = 0;
+  let rollStreak = 0;
+  let rollHistory = [];
+  let isRolling = false;
 
-  document.getElementById("remoteRollBtn").addEventListener("click", () => {
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    const ts = Date.now();
-    const actionPayload = { type: "TRIGGER_ROLL", ts };
-    localStorage.setItem(ACTION_KEY, JSON.stringify(actionPayload));
-    if (channel) {
-      channel.postMessage(actionPayload);
+  const diceCountSelect = document.getElementById("diceCountSelect");
+  const themeSelect = document.getElementById("themeSelect");
+  const diceStage = document.getElementById("diceStage");
+  const rollIdDisplay = document.getElementById("rollIdDisplay");
+  const streakDisplay = document.getElementById("streakDisplay");
+  const counterDisplay = document.getElementById("counterDisplay");
+  const goAgainBtn = document.getElementById("goAgainBtn");
+  const onlineUsersEl = document.getElementById("onlineUsers");
+
+  const rollSplash = document.getElementById("rollSplash");
+  const splashText = document.getElementById("splashText");
+  const splashDiceRow = document.getElementById("splashDiceRow");
+
+  // Populate 1 to 100 dice
+  for (let i = 1; i <= 100; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = i === 1 ? "1 DIE" : `${i} DICE`;
+    if (i === 4) opt.selected = true;
+    diceCountSelect.appendChild(opt);
+  }
+
+  // Real-time subtle users online fluctuation
+  setInterval(() => {
+    const current = parseInt(onlineUsersEl.textContent, 10) || 594;
+    const delta = Math.floor(Math.random() * 7) - 3;
+    onlineUsersEl.textContent = Math.max(410, current + delta);
+  }, 4500);
+
+  function generateRollId(length = 10) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let res = "";
+    for (let i = 0; i < length; i++) {
+      res += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    if (fbDb && fbRef && fbUpdate) {
-      const payload = colors.map(c => ({ id: c.id, weight: Number(c.weight) || 0 }));
-      fbUpdate(fbRef(fbDb, "rooms/" + room), { weights: payload, remoteRoll: ts });
+    return res;
+  }
+
+  function pickWeightedColor() {
+    const totalWeight = COLORS.reduce((sum, c) => sum + Math.max(0, Number(c.weight) || 0), 0);
+    if (totalWeight <= 0) {
+      return COLORS[Math.floor(Math.random() * COLORS.length)];
     }
-    showToast("Đã gửi lệnh tung xúc xắc!");
+    let rand = Math.random() * totalWeight;
+    for (const c of COLORS) {
+      const w = Math.max(0, Number(c.weight) || 0);
+      if (rand < w) return c;
+      rand -= w;
+    }
+    return COLORS[COLORS.length - 1];
+  }
+
+  function renderDice(diceColors) {
+    diceStage.innerHTML = "";
+    if (diceColors.length > 5) {
+      diceStage.classList.add("many");
+    } else {
+      diceStage.classList.remove("many");
+    }
+
+    diceColors.forEach((c) => {
+      const die = document.createElement("div");
+      die.className = `die color-${c.id}`;
+      const dot = document.createElement("div");
+      dot.className = "die-dot";
+      die.appendChild(dot);
+      diceStage.appendChild(die);
+    });
+  }
+
+  function finalizeRoll() {
+    const result = [];
+    for (let i = 0; i < diceCount; i++) {
+      result.push(pickWeightedColor());
+    }
+    rollStreak += 1;
+    streakDisplay.textContent = rollStreak;
+    rollIdDisplay.textContent = generateRollId(10);
+
+    rollHistory.unshift({
+      rollNumber: rollStreak,
+      dice: result
+    });
+    if (rollHistory.length > 20) {
+      rollHistory.pop();
+    }
+
+    renderDice(result);
+    renderHistorySection();
+  }
+
+  function getRandomPhrases(count = 2) {
+    const shuffled = [...ROLL_PHRASES].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, count);
+  }
+
+  function triggerAnimatedRoll() {
+    if (isRolling) return;
+    isRolling = true;
+
+    splashDiceRow.innerHTML = "";
+    const visualCount = Math.min(diceCount, 20);
+    for (let i = 0; i < visualCount; i++) {
+      const sd = document.createElement("div");
+      sd.className = "splash-die";
+      splashDiceRow.appendChild(sd);
+    }
+
+    const [firstPhrase, secondPhrase] = getRandomPhrases(2);
+    splashText.textContent = firstPhrase;
+    rollSplash.classList.add("active");
+
+    setTimeout(() => {
+      splashText.textContent = secondPhrase;
+    }, 550);
+
+    setTimeout(() => {
+      finalizeRoll();
+      rollSplash.classList.remove("active");
+      isRolling = false;
+    }, 1150);
+  }
+
+  diceCountSelect.addEventListener("change", (e) => {
+    diceCount = parseInt(e.target.value, 10) || 4;
+    triggerAnimatedRoll();
   });
 
-  roomCodeInput.addEventListener("change", () => {
-    initChannel();
-    broadcastWeights(true);
+  themeSelect.addEventListener("change", (e) => {
+    document.body.className = "";
+    const val = e.target.value;
+    if (val && val !== "blue") {
+      document.body.classList.add(`theme-${val}`);
+    }
   });
 
-  initChannel();
-  renderControls();
-  broadcastWeights(false);
+  goAgainBtn.addEventListener("click", () => {
+    triggerAnimatedRoll();
+  });
+
+  document.querySelectorAll(".cnt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const delta = parseInt(btn.getAttribute("data-delta"), 10);
+      counterVal += delta;
+      counterDisplay.textContent = counterVal;
+    });
+  });
+
+  document.getElementById("scrollToHistoryBtn").addEventListener("click", () => {
+    const card = document.getElementById("historyInlineCard");
+    card.style.display = "block";
+    document.getElementById("historySection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  const antiBanToggle = document.getElementById("antiBanToggle");
+  antiBanToggle.addEventListener("click", () => {
+    antiBanToggle.classList.toggle("on");
+    antiBanToggle.setAttribute("aria-checked", antiBanToggle.classList.contains("on"));
+  });
+
+  const historyInlineCard = document.getElementById("historyInlineCard");
+  const toggleHistoryCardBtn = document.getElementById("toggleHistoryCardBtn");
+  toggleHistoryCardBtn.addEventListener("click", () => {
+    historyInlineCard.style.display = "none";
+  });
+
+  function renderHistorySection() {
+    const statsContainer = document.getElementById("statsContainer");
+    const longestStreakContainer = document.getElementById("longestStreakContainer");
+    const thisRollContainer = document.getElementById("thisRollContainer");
+    const previousRollsContainer = document.getElementById("previousRollsContainer");
+
+    const counts = {};
+    COLORS.forEach(c => counts[c.id] = 0);
+    rollHistory.forEach(entry => {
+      entry.dice.forEach(d => {
+        counts[d.id] = (counts[d.id] || 0) + 1;
+      });
+    });
+
+    const sortedStats = COLORS.map(c => ({ ...c, count: counts[c.id] }))
+      .sort((a, b) => b.count - a.count);
+
+    statsContainer.innerHTML = "";
+    sortedStats.forEach((item, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "stat-chip";
+      chip.innerHTML = `<span class="mini-die color-${item.id}"></span> x${item.count}` + (idx === 0 && item.count > 0 ? " 🏆" : "");
+      statsContainer.appendChild(chip);
+    });
+
+    let bestColor = COLORS[0];
+    let bestStreak = 0;
+    COLORS.forEach(c => {
+      let cur = 0;
+      let maxS = 0;
+      rollHistory.forEach(entry => {
+        if (entry.dice.some(d => d.id === c.id)) {
+          cur++;
+          if (cur > maxS) maxS = cur;
+        } else {
+          cur = 0;
+        }
+      });
+      if (maxS > bestStreak) {
+        bestStreak = maxS;
+        bestColor = c;
+      }
+    });
+
+    longestStreakContainer.innerHTML = `
+      <div class="stat-chip">
+        <span class="mini-die color-${bestColor.id}"></span> x${bestStreak} 🔥
+      </div>
+    `;
+
+    thisRollContainer.innerHTML = "";
+    if (rollHistory.length > 0) {
+      thisRollContainer.appendChild(createHistoryRow(rollHistory[0]));
+    }
+
+    previousRollsContainer.innerHTML = "";
+    for (let i = 1; i < rollHistory.length; i++) {
+      previousRollsContainer.appendChild(createHistoryRow(rollHistory[i]));
+    }
+  }
+
+  function createHistoryRow(entry) {
+    const row = document.createElement("div");
+    row.className = "roll-row-item";
+
+    const idx = document.createElement("div");
+    idx.className = "roll-index";
+    idx.textContent = `${entry.rollNumber}.`;
+
+    const group = document.createElement("div");
+    group.className = "hist-dice-group";
+    entry.dice.forEach(d => {
+      const hd = document.createElement("div");
+      hd.className = `hist-die color-${d.id}`;
+      group.appendChild(hd);
+    });
+
+    row.appendChild(idx);
+    row.appendChild(group);
+    return row;
+  }
+
+  finalizeRoll();
 </script>
 </body>
 </html>
