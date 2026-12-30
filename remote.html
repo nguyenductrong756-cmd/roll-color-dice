@@ -1,510 +1,111 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Remote Control — Online Dice</title>
-<style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    min-height: 100vh;
-    background: linear-gradient(180deg, #0e1a29 0%, #15263b 100%);
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 18px 14px 40px;
-  }
-
-  .container {
-    width: 100%;
-    max-width: 440px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .header-card {
-    background: #1b2f48;
-    border: 1.5px solid #355985;
-    border-radius: 16px;
-    padding: 16px;
-    text-align: center;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  }
-
-  .header-title {
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    color: #6cc2ff;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .header-sub {
-    font-size: 12px;
-    color: #b8d4f0;
-  }
-
-  .sync-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #132336;
-    border: 1px solid #2b4a70;
-    border-radius: 10px;
-    padding: 8px 12px;
-    margin-top: 12px;
-    font-size: 12px;
-  }
-
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 700;
-    color: #2ecc71;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #2ecc71;
-    box-shadow: 0 0 8px #2ecc71;
-  }
-
-  .channel-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .channel-input {
-    width: 90px;
-    background: #1d3552;
-    border: 1px solid #4573a8;
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 8px;
-    text-align: center;
-  }
-
-  .panel-card {
-    background: #1b2f48;
-    border: 1.5px solid #355985;
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  }
-
-  .panel-title {
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: #9ecbf5;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .color-row {
-    background: #142438;
-    border: 1px solid #284466;
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-  }
-
-  .color-row:last-child {
-    margin-bottom: 0;
-  }
-
-  .color-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-
-  .color-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 800;
-  }
-
-  .swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 2px solid #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  }
-
-  .sw-red    { background: #ef2323; }
-  .sw-orange { background: #ff8c1a; }
-  .sw-yellow { background: #ffd800; }
-  .sw-green  { background: #097a16; }
-  .sw-blue   { background: #0812e0; }
-  .sw-purple { background: #7b099c; }
-
-  .pct-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .pct-num {
-    width: 64px;
-    background: #1f3957;
-    border: 1.5px solid #4a7bb5;
-    border-radius: 8px;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 800;
-    padding: 5px 8px;
-    text-align: right;
-  }
-
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .prob-slider {
-    flex: 1;
-    height: 6px;
-    accent-color: #4ba8f8;
-    cursor: pointer;
-  }
-
-  .quick-btn {
-    background: #254366;
-    border: 1px solid #3f6ca1;
-    color: #ffffff;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 5px 8px;
-    cursor: pointer;
-  }
-
-  .quick-btn:active {
-    background: #366294;
-  }
-
-  .total-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #2e4d73;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .total-val {
-    color: #7ed6df;
-    font-size: 15px;
-  }
-
-  .actions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 12px;
-    padding: 13px 12px;
-    font-size: 13px;
-    font-weight: 900;
-    text-transform: uppercase;
-    cursor: pointer;
-    text-align: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  }
-
-  .btn:active {
-    transform: translateY(1px);
-  }
-
-  .btn-reset {
-    background: #2c4d75;
-    color: #ffffff;
-    border: 1.5px solid #4c7cb5;
-  }
-
-  .btn-send {
-    background: linear-gradient(180deg, #32a852 0%, #248a3f 100%);
-    color: #ffffff;
-    border: 1.5px solid #6be38b;
-  }
-
-  .btn-roll {
-    grid-column: span 2;
-    background: linear-gradient(180deg, #ffe81a 0%, #f5cf00 100%);
-    color: #1f2d3d;
-    border: 2px solid #fff580;
-    font-size: 15px;
-    padding: 14px;
-  }
-
-  .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #2ecc71;
-    color: #0b2414;
-    font-size: 12px;
-    font-weight: 900;
-    padding: 8px 16px;
-    border-radius: 20px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-  }
-
-  .toast.show {
-    opacity: 1;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Control — Online Dice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #0b162c; color: #fff; display: flex; justify-content: center; padding: 20px; }
+    .panel { width: 100%; max-width: 440px; background: #10203e; border-radius: 16px; padding: 22px; border: 1px solid #1e3560; }
+    h1 { font-size: 20px; text-align: center; margin-bottom: 6px; }
+    .sub { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+    .room-box { display: flex; gap: 8px; margin-bottom: 18px; align-items: center; background: #0c1933; padding: 10px; border-radius: 10px; }
+    .room-box input { flex: 1; background: #162b52; border: 1px solid #2b4c8c; color: #fff; padding: 8px 12px; border-radius: 6px; font-weight: bold; text-transform: uppercase; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #162b52; padding: 10px 12px; border-radius: 10px; }
+    .color-info { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .swatch { width: 20px; height: 20px; border-radius: 5px; border: 2px solid #fff; }
+    .color-row input { width: 80px; padding: 6px; border-radius: 6px; border: 1px solid #3b82f6; background: #0c1933; color: #fff; text-align: right; font-weight: bold; font-size: 15px; }
+    .total-bar { text-align: center; padding: 10px; background: #0c1933; border-radius: 8px; margin: 14px 0; font-size: 14px; }
+    .btn-group { display: flex; gap: 10px; margin-bottom: 12px; }
+    button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-reset { background: #334155; color: #fff; }
+    .btn-apply { background: #2563eb; color: #fff; }
+    .btn-roll { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; padding: 14px; }
+    .status { text-align: center; margin-top: 12px; font-size: 13px; color: #34d399; min-height: 20px; }
+  </style>
 </head>
 <body>
-
-<div class="container">
-  <div class="header-card">
-    <div class="header-title">🎯 Remote Điều Khiển Tỉ Lệ</div>
-    <div class="header-sub">Điều chỉnh phần trăm màu xúc xắc từ xa</div>
-    <div class="sync-bar">
-      <div class="status-badge">
-        <span class="status-dot"></span>
-        <span id="syncStatusText">Sẵn sàng đồng bộ</span>
-      </div>
-      <div class="channel-input-wrap">
-        <span style="color:#8fb4db;">Mã phòng:</span>
-        <input type="text" id="roomCodeInput" class="channel-input" value="DICE88">
-      </div>
+  <div class="panel">
+    <h1>🎯 Remote Điều Khiển Tỉ Lệ</h1>
+    <div class="sub">Điều chỉnh phần trăm màu xúc xắc từ xa</div>
+    <div class="room-box">
+      <label>Mã phòng:</label>
+      <input type="text" id="roomInput" value="DICE88" />
     </div>
+    <div id="sliders"></div>
+    <div class="total-bar">Tổng tỉ lệ hiện tại: <strong id="totalPct">100.0%</strong></div>
+    <div class="btn-group">
+      <button class="btn-reset" onclick="resetDefault()">Mặc Định Đều</button>
+      <button class="btn-apply" onclick="syncWeights()">Áp Dụng Ngay</button>
+    </div>
+    <button class="btn-roll" onclick="triggerRemoteRoll()">🎲 TUNG XÚC XẮC TỪ XA</button>
+    <div class="status" id="statusMsg">Sẵn sàng đồng bộ</div>
   </div>
 
-  <div class="panel-card">
-    <div class="panel-title">
-      <span>Tỉ Lệ Xuất Hiện Từng Màu (%)</span>
-      <span style="font-size:11px;color:#7ed6df;">Tự động lưu</span>
-    </div>
-    <div id="colorControls"></div>
-    <div class="total-bar">
-      <span>Tổng tỉ lệ hiện tại:</span>
-      <span class="total-val" id="totalPercentText">100.0%</span>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, update } from "https://gstatic.com";
 
-  <div class="actions-grid">
-    <button type="button" class="btn btn-reset" id="resetEqualBtn">Mặc Định Đều</button>
-    <button type="button" class="btn btn-send" id="applyNowBtn">Áp Dụng Ngay</button>
-    <button type="button" class="btn btn-roll" id="remoteRollBtn">🎲 TUNG XÚC XẮC TỪ XA</button>
-  </div>
-</div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6gzIba_IviEArXm9p0nlIG3c6GuyhDqI",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebasedatabase.app",
+      projectId: "online-dice-cfd9d",
+      storageBucket: "online-dice-cfd9d.firebasestorage.app",
+      messagingSenderId: "330133663466",
+      appId: "1:330133663466:web:9911412b3602cd22143193",
+      measurementId: "G-6JVC2W4CNS"
+    };
 
-<div class="toast" id="toastMsg">Đã đồng bộ tỉ lệ!</div>
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-<script>
-  const DEFAULT_COLORS = [
-    { id: "red",    name: "Red (Đỏ)",        weight: 16.67 },
-    { id: "orange", name: "Orange (Cam)",    weight: 16.67 },
-    { id: "yellow", name: "Yellow (Vàng)",   weight: 16.67 },
-    { id: "green",  name: "Green (Xanh lá)", weight: 16.67 },
-    { id: "blue",   name: "Blue (Xanh dương)", weight: 16.66 },
-    { id: "purple", name: "Purple (Tím)",    weight: 16.66 }
-  ];
+    const ITEMS = [
+      { key: 'red', name: 'Đỏ (Red)', hex: '#ef4444' },
+      { key: 'orange', name: 'Cam (Orange)', hex: '#f97316' },
+      { key: 'yellow', name: 'Vàng (Yellow)', hex: '#eab308' },
+      { key: 'green', name: 'Xanh lá (Green)', hex: '#22c55e' },
+      { key: 'blue', name: 'Xanh dương (Blue)', hex: '#3b82f6' },
+      { key: 'purple', name: 'Tím (Purple)', hex: '#a855f7' }
+    ];
 
-  const STORAGE_KEY = "online_dice_custom_weights_v1";
-  const ACTION_KEY = "online_dice_remote_action_v1";
-
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyC6gzIba_IviEArXm9p0nlIG3c6GuyhDqI",
-    authDomain: "online-dice-cfd9d.firebaseapp.com",
-    databaseURL: "https://online-dice-cfd9d-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "online-dice-cfd9d",
-    storageBucket: "online-dice-cfd9d.firebasestorage.app",
-    messagingSenderId: "330133663466",
-    appId: "1:330133663466:web:9911412b3602cd22143193",
-    measurementId: "G-6JVC2W4CNS"
-  };
-
-  let fbDb = null;
-  let fbRef = null;
-  let fbUpdate = null;
-
-  if (FIREBASE_CONFIG.databaseURL) {
-    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(({ initializeApp }) => {
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js").then(({ getDatabase, ref, update }) => {
-        const fbApp = initializeApp(FIREBASE_CONFIG);
-        fbDb = getDatabase(fbApp);
-        fbRef = ref;
-        fbUpdate = update;
-        broadcastWeights(false);
-      });
-    });
-  }
-
-  let colors = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_COLORS));
-  let channel = null;
-
-  const colorControls = document.getElementById("colorControls");
-  const totalPercentText = document.getElementById("totalPercentText");
-  const roomCodeInput = document.getElementById("roomCodeInput");
-  const syncStatusText = document.getElementById("syncStatusText");
-  const toastMsg = document.getElementById("toastMsg");
-
-  function initChannel() {
-    if (channel) channel.close();
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    if ("BroadcastChannel" in window) {
-      channel = new BroadcastChannel("online_dice_sync_" + room);
-    }
-  }
-
-  function showToast(text) {
-    toastMsg.textContent = text;
-    toastMsg.classList.add("show");
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => {
-      toastMsg.classList.remove("show");
-    }, 1500);
-  }
-
-  function broadcastWeights(notify = false) {
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    const payload = colors.map(c => ({ id: c.id, weight: Number(c.weight) || 0 }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(colors));
-    if (channel) {
-      channel.postMessage({ type: "UPDATE_WEIGHTS", weights: payload, ts: Date.now() });
-    }
-    if (fbDb && fbRef && fbUpdate) {
-      fbUpdate(fbRef(fbDb, "rooms/" + room), { weights: payload, updatedAt: Date.now() });
-    }
-    syncStatusText.textContent = "Đã đồng bộ (" + new Date().toLocaleTimeString("vi-VN", { hour12: false }) + ")";
-    if (notify) showToast("Đã gửi tỉ lệ mới!");
-  }
-
-  function updateTotal() {
-    const total = colors.reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
-    totalPercentText.textContent = total.toFixed(1) + "%";
-  }
-
-  function renderControls() {
-    colorControls.innerHTML = "";
-    colors.forEach((c, idx) => {
-      const row = document.createElement("div");
-      row.className = "color-row";
-
-      row.innerHTML = `
-        <div class="color-top">
-          <div class="color-label">
-            <span class="swatch sw-${c.id}"></span>
-            <span>${c.name}</span>
-          </div>
-          <div class="pct-input-wrap">
-            <input type="number" class="pct-num" min="0" max="100" step="0.1" value="${c.weight}">
-            <span style="font-weight:800;color:#9ecbf5;">%</span>
-          </div>
-        </div>
-        <div class="slider-row">
-          <button type="button" class="quick-btn" data-val="0">0%</button>
-          <input type="range" class="prob-slider" min="0" max="100" step="1" value="${Math.round(c.weight)}">
-          <button type="button" class="quick-btn" data-val="50">50%</button>
-          <button type="button" class="quick-btn" data-val="100">100%</button>
+    const container = document.getElementById('sliders');
+    ITEMS.forEach(item => {
+      container.innerHTML += `
+        <div class="color-row">
+          <div class="color-info"><span class="swatch" style="background:${item.hex}"></span>${item.name}</div>
+          <input type="number" id="pct_${item.key}" value="16.67" min="0" max="100" step="0.1" oninput="updateTotal()" />
         </div>
       `;
-
-      const numInput = row.querySelector(".pct-num");
-      const sliderInput = row.querySelector(".prob-slider");
-
-      sliderInput.addEventListener("input", () => {
-        const val = parseFloat(sliderInput.value) || 0;
-        colors[idx].weight = val;
-        numInput.value = val;
-        updateTotal();
-        broadcastWeights(false);
-      });
-
-      numInput.addEventListener("input", () => {
-        const val = Math.max(0, parseFloat(numInput.value) || 0);
-        colors[idx].weight = val;
-        sliderInput.value = Math.min(100, val);
-        updateTotal();
-        broadcastWeights(false);
-      });
-
-      row.querySelectorAll(".quick-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const v = parseFloat(btn.getAttribute("data-val"));
-          colors[idx].weight = v;
-          numInput.value = v;
-          sliderInput.value = v;
-          updateTotal();
-          broadcastWeights(true);
-        });
-      });
-
-      colorControls.appendChild(row);
     });
-    updateTotal();
-  }
 
-  document.getElementById("resetEqualBtn").addEventListener("click", () => {
-    colors = JSON.parse(JSON.stringify(DEFAULT_COLORS));
-    renderControls();
-    broadcastWeights(true);
-  });
+    window.updateTotal = function() {
+      let sum = 0;
+      ITEMS.forEach(i => sum += Number(document.getElementById('pct_' + i.key).value) || 0);
+      document.getElementById('totalPct').textContent = sum.toFixed(1) + '%';
+    };
 
-  document.getElementById("applyNowBtn").addEventListener("click", () => {
-    broadcastWeights(true);
-  });
+    window.resetDefault = function() {
+      ITEMS.forEach(i => document.getElementById('pct_' + i.key).value = 16.67);
+      updateTotal();
+      syncWeights();
+    };
 
-  document.getElementById("remoteRollBtn").addEventListener("click", () => {
-    const room = (roomCodeInput.value || "DICE88").trim().toUpperCase();
-    const ts = Date.now();
-    const actionPayload = { type: "TRIGGER_ROLL", ts };
-    localStorage.setItem(ACTION_KEY, JSON.stringify(actionPayload));
-    if (channel) {
-      channel.postMessage(actionPayload);
-    }
-    if (fbDb && fbRef && fbUpdate) {
-      const payload = colors.map(c => ({ id: c.id, weight: Number(c.weight) || 0 }));
-      fbUpdate(fbRef(fbDb, "rooms/" + room), { weights: payload, remoteRoll: ts });
-    }
-    showToast("Đã gửi lệnh tung xúc xắc!");
-  });
+    window.syncWeights = async function() {
+      const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
+      const weights = {};
+      ITEMS.forEach(i => weights[i.key] = Number(document.getElementById('pct_' + i.key).value) || 0);
+      await update(ref(db, 'rooms/' + roomId), { weights });
+      document.getElementById('statusMsg').textContent = '✅ Đã đồng bộ tỉ lệ vào phòng ' + roomId;
+    };
 
-  roomCodeInput.addEventListener("change", () => {
-    initChannel();
-    broadcastWeights(true);
-  });
-
-  initChannel();
-  renderControls();
-  broadcastWeights(false);
-</script>
+    window.triggerRemoteRoll = async function() {
+      const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
+      await syncWeights();
+      await update(ref(db, 'rooms/' + roomId), { remoteRoll: Date.now() });
+      document.getElementById('statusMsg').textContent = '🎲 Đã gửi lệnh tung xúc xắc!';
+    };
+  </script>
 </body>
 </html>
