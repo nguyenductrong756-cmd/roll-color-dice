@@ -6,22 +6,28 @@
   <title>Remote Control — Online Dice</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #0b162c; color: #fff; display: flex; justify-content: center; padding: 20px; }
-    .panel { width: 100%; max-width: 440px; background: #10203e; border-radius: 16px; padding: 22px; border: 1px solid #1e3560; }
+    body { background: #0b162c; color: #fff; display: flex; justify-content: center; padding: 16px; }
+    .panel { width: 100%; max-width: 460px; background: #10203e; border-radius: 16px; padding: 20px; border: 1px solid #1e3560; }
     h1 { font-size: 20px; text-align: center; margin-bottom: 6px; }
-    .sub { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
-    .room-box { display: flex; gap: 8px; margin-bottom: 18px; align-items: center; background: #0c1933; padding: 10px; border-radius: 10px; }
-    .room-box input { flex: 1; background: #162b52; border: 1px solid #2b4c8c; color: #fff; padding: 8px 12px; border-radius: 6px; font-weight: bold; text-transform: uppercase; }
-    .color-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; background: #162b52; padding: 10px 12px; border-radius: 10px; }
-    .color-info { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .sub { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .room-box { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; background: #0c1933; padding: 10px 12px; border-radius: 10px; border: 1px solid #1e3560; }
+    .room-box input { flex: 1; background: #162b52; border: 1px solid #2b4c8c; color: #fff; padding: 8px 12px; border-radius: 6px; font-weight: bold; text-transform: uppercase; font-size: 15px; }
+    .color-card { background: #162b52; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #234075; }
+    .color-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .color-info { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
     .swatch { width: 20px; height: 20px; border-radius: 5px; border: 2px solid #fff; }
-    .color-row input { width: 80px; padding: 6px; border-radius: 6px; border: 1px solid #3b82f6; background: #0c1933; color: #fff; text-align: right; font-weight: bold; font-size: 15px; }
-    .total-bar { text-align: center; padding: 10px; background: #0c1933; border-radius: 8px; margin: 14px 0; font-size: 14px; }
+    .pct-input { width: 76px; padding: 5px 8px; border-radius: 6px; border: 1px solid #3b82f6; background: #0c1933; color: #fff; text-align: right; font-weight: bold; font-size: 15px; }
+    .slider-row { display: flex; align-items: center; gap: 8px; }
+    input[type="range"] { flex: 1; accent-color: #3b82f6; height: 6px; cursor: pointer; }
+    .quick-btns { display: flex; gap: 4px; }
+    .btn-q { background: #0c1933; color: #94a3b8; border: 1px solid #2b4c8c; padding: 4px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+    .btn-q:hover { background: #2563eb; color: #fff; }
+    .total-bar { text-align: center; padding: 10px; background: #0c1933; border-radius: 8px; margin: 14px 0; font-size: 14px; border: 1px solid #1e3560; }
     .btn-group { display: flex; gap: 10px; margin-bottom: 12px; }
-    button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .btn-action { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
     .btn-reset { background: #334155; color: #fff; }
     .btn-apply { background: #2563eb; color: #fff; }
-    .btn-roll { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; padding: 14px; }
+    .btn-roll { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
     .status { text-align: center; margin-top: 12px; font-size: 13px; color: #34d399; min-height: 20px; }
   </style>
 </head>
@@ -36,13 +42,80 @@
     <div id="sliders"></div>
     <div class="total-bar">Tổng tỉ lệ hiện tại: <strong id="totalPct">100.0%</strong></div>
     <div class="btn-group">
-      <button class="btn-reset" onclick="resetDefault()">Mặc Định Đều</button>
-      <button class="btn-apply" onclick="syncWeights()">Áp Dụng Ngay</button>
+      <button class="btn-action btn-reset" onclick="resetDefault()">Mặc Định Đều</button>
+      <button class="btn-action btn-apply" onclick="syncWeights()">Áp Dụng Ngay</button>
     </div>
     <button class="btn-roll" onclick="triggerRemoteRoll()">🎲 TUNG XÚC XẮC TỪ XA</button>
-    <div class="status" id="statusMsg">Sẵn sàng đồng bộ</div>
+    <div class="status" id="statusMsg">Đang kết nối Firebase...</div>
   </div>
 
+  <!-- Dựng giao diện 6 thanh trượt ngay lập tức (không phụ thuộc mạng) -->
+  <script>
+    const ITEMS = [
+      { key: 'red', name: 'Đỏ (Red)', hex: '#ef4444' },
+      { key: 'orange', name: 'Cam (Orange)', hex: '#f97316' },
+      { key: 'yellow', name: 'Vàng (Yellow)', hex: '#eab308' },
+      { key: 'green', name: 'Xanh lá (Green)', hex: '#22c55e' },
+      { key: 'blue', name: 'Xanh dương (Blue)', hex: '#3b82f6' },
+      { key: 'purple', name: 'Tím (Purple)', hex: '#a855f7' }
+    ];
+
+    const container = document.getElementById('sliders');
+    ITEMS.forEach(item => {
+      container.innerHTML += `
+        <div class="color-card">
+          <div class="color-top">
+            <div class="color-info"><span class="swatch" style="background:${item.hex}"></span>${item.name}</div>
+            <input type="number" class="pct-input" id="num_${item.key}" value="16.67" min="0" max="100" step="0.1" oninput="onNumberChange('${item.key}')" />
+          </div>
+          <div class="slider-row">
+            <input type="range" id="rng_${item.key}" value="16.67" min="0" max="100" step="0.5" oninput="onRangeChange('${item.key}')" />
+            <div class="quick-btns">
+              <button class="btn-q" onclick="setQuick('${item.key}', 0)">0%</button>
+              <button class="btn-q" onclick="setQuick('${item.key}', 50)">50%</button>
+              <button class="btn-q" onclick="setQuick('${item.key}', 100)">100%</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    function updateTotal() {
+      let sum = 0;
+      ITEMS.forEach(i => sum += Number(document.getElementById('num_' + i.key).value) || 0);
+      document.getElementById('totalPct').textContent = sum.toFixed(1) + '%';
+    }
+
+    function onRangeChange(key) {
+      const val = document.getElementById('rng_' + key).value;
+      document.getElementById('num_' + key).value = val;
+      updateTotal();
+    }
+
+    function onNumberChange(key) {
+      const val = document.getElementById('num_' + key).value;
+      document.getElementById('rng_' + key).value = Math.min(100, Math.max(0, Number(val) || 0));
+      updateTotal();
+    }
+
+    function setQuick(key, val) {
+      document.getElementById('num_' + key).value = val;
+      document.getElementById('rng_' + key).value = val;
+      updateTotal();
+      if (window.syncWeights) window.syncWeights();
+    }
+
+    function resetDefault() {
+      ITEMS.forEach(i => {
+        document.getElementById('num_' + i.key).value = 16.67;
+        document.getElementById('rng_' + i.key).value = 16.67;
+      });
+      updateTotal();
+      if (window.syncWeights) window.syncWeights();
+    }
+  </script>
+
+  <!-- Kết nối Firebase Realtime Database -->
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getDatabase, ref, update } from "https://gstatic.com";
@@ -58,54 +131,28 @@
       measurementId: "G-6JVC2W4CNS"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      document.getElementById('statusMsg').textContent = '✅ Sẵn sàng đồng bộ';
 
-    const ITEMS = [
-      { key: 'red', name: 'Đỏ (Red)', hex: '#ef4444' },
-      { key: 'orange', name: 'Cam (Orange)', hex: '#f97316' },
-      { key: 'yellow', name: 'Vàng (Yellow)', hex: '#eab308' },
-      { key: 'green', name: 'Xanh lá (Green)', hex: '#22c55e' },
-      { key: 'blue', name: 'Xanh dương (Blue)', hex: '#3b82f6' },
-      { key: 'purple', name: 'Tím (Purple)', hex: '#a855f7' }
-    ];
+      window.syncWeights = async function() {
+        const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
+        const weights = {};
+        ITEMS.forEach(i => weights[i.key] = Number(document.getElementById('num_' + i.key).value) || 0);
+        await update(ref(db, 'rooms/' + roomId), { weights });
+        document.getElementById('statusMsg').textContent = '✅ Đã đồng bộ tỉ lệ vào phòng ' + roomId;
+      };
 
-    const container = document.getElementById('sliders');
-    ITEMS.forEach(item => {
-      container.innerHTML += `
-        <div class="color-row">
-          <div class="color-info"><span class="swatch" style="background:${item.hex}"></span>${item.name}</div>
-          <input type="number" id="pct_${item.key}" value="16.67" min="0" max="100" step="0.1" oninput="updateTotal()" />
-        </div>
-      `;
-    });
-
-    window.updateTotal = function() {
-      let sum = 0;
-      ITEMS.forEach(i => sum += Number(document.getElementById('pct_' + i.key).value) || 0);
-      document.getElementById('totalPct').textContent = sum.toFixed(1) + '%';
-    };
-
-    window.resetDefault = function() {
-      ITEMS.forEach(i => document.getElementById('pct_' + i.key).value = 16.67);
-      updateTotal();
-      syncWeights();
-    };
-
-    window.syncWeights = async function() {
-      const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
-      const weights = {};
-      ITEMS.forEach(i => weights[i.key] = Number(document.getElementById('pct_' + i.key).value) || 0);
-      await update(ref(db, 'rooms/' + roomId), { weights });
-      document.getElementById('statusMsg').textContent = '✅ Đã đồng bộ tỉ lệ vào phòng ' + roomId;
-    };
-
-    window.triggerRemoteRoll = async function() {
-      const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
-      await syncWeights();
-      await update(ref(db, 'rooms/' + roomId), { remoteRoll: Date.now() });
-      document.getElementById('statusMsg').textContent = '🎲 Đã gửi lệnh tung xúc xắc!';
-    };
+      window.triggerRemoteRoll = async function() {
+        const roomId = document.getElementById('roomInput').value.trim().toUpperCase() || 'DICE88';
+        await window.syncWeights();
+        await update(ref(db, 'rooms/' + roomId), { remoteRoll: Date.now() });
+        document.getElementById('statusMsg').textContent = '🎲 Đã gửi lệnh tung xúc xắc!';
+      };
+    } catch (err) {
+      document.getElementById('statusMsg').textContent = '❌ Lỗi kết nối: ' + err.message;
+    }
   </script>
 </body>
 </html>
